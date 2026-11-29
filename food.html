@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenBridge — Food Waste Management & Donation System</title>
+  <style>
+    :root {
+      --bg-page: #f4f7f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eaf1e6;
+      --text-main: #1d2b1f;
+      --text-muted: #526355;
+      --border-color: #d6e2d2;
+
+      --primary: #2d6a4f;
+      --primary-hover: #1b4332;
+      --primary-light: #d8f3dc;
+
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+
+      --danger: #b91c1c;
+      --danger-light: #fee2e2;
+
+      --info: #1d4ed8;
+      --info-light: #dbeafe;
+
+      --radius: 12px;
+      --shadow: 0 4px 14px rgba(27, 67, 50, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 3rem;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--primary-hover);
+      color: #ffffff;
+      padding: 1rem 0;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      font-size: 2rem;
+      background: rgba(255, 255, 255, 0.14);
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .tagline {
+      font-size: 0.85rem;
+      color: #b7e4c7;
+    }
+
+    .user-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 0.5rem 0.85rem;
+      border-radius: 10px;
+    }
+
+    .switcher-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .switcher-group select {
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      border: none;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .role-badge {
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .role-badge.provider {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .role-badge.receiver {
+      background: #d8f3dc;
+      color: #1b4332;
+    }
+
+    /* Navigation Tabs */
+    .main-nav {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-top: 0.5rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 0.75rem 1.1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+      background: var(--bg-subtle);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Panels & Layout */
+    .main-content {
+      margin-top: 1.75rem;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 0.2rem;
+    }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .split-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .food-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: transform 0.15s ease;
+    }
+
+    .food-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .food-card.expired-card {
+      opacity: 0.72;
+      background: #fafafa;
+      border-color: #e5e7eb;
+    }
+
+    .food-card.claimed-card {
+      border-left: 4px solid var(--info);
+    }
+
+    .food-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .food-category-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--bg-subtle);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .food-title {
+      font-size: 1.15rem;
+      margin: 0.45rem 0 0.25rem;
+    }
+
+    .food-meta {
+      list-style: none;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .food-meta strong {
+      color: var(--text-main);
+    }
+
+    /* Status Badges */
+    .status-badge {
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-available {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+    }
+
+    .status-urgent {
+      background: var(--accent-light);
+      color: #92400e;
+    }
+
+    .status-claimed {
+      background: var(--info-light);
+      color: var(--info);
+    }
+
+    .status-expired {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    /* Filter Chips */
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-chip input {
+      accent-color: var(--primary);
+    }
+
+    /* Banners */
+    .info-banner, .warning-banner {
+      padding: 0.85rem 1.1rem;
+      border-radius: 10px;
+      margin-bottom: 1.25rem;
+      font-size: 0.9rem;
+    }
+
+    .info-banner {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .warning-banner {
+      background: var(--accent-light);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Forms */
+    .form-card h2 {
+      margin-bottom: 0.25rem;
+    }
+
+    .form-card form {
+      margin-top: 1.25rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 520px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="datetime-local"],
+    select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    .help-text {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.82rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      border: 1px solid #fca5a5;
+      color: var(--danger);
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-light);
+    }
+
+    /* KPI Dashboard */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 2rem;
+      margin: 0.35rem 0 0.15rem;
+    }
+
+    .kpi-success .kpi-value { color: var(--primary); }
+    .kpi-info .kpi-value { color: var(--info); }
+    .kpi-primary .kpi-value { color: #0f766e; }
+    .kpi-danger .kpi-value { color: var(--danger); }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Bar Charts */
+    .bar-chart {
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .bar-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Directory & Compact Lists */
+    .directory-list, .compact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .directory-item, .compact-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-page);
+    }
+
+    .directory-item.active-account {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1.5rem;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text-main);
+      margin-bottom: 0.4rem;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--primary-hover);
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      font-size: 0.92rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌱</span>
+        <div>
+          <h1>GreenBridge</h1>
+          <p class="tagline">Surplus Food Rescue &amp; Community Network</p>
+        </div>
+      </div>
+
+      <div class="user-controls">
+        <div class="switcher-group">
+          <label for="activeUserSelect">Active Account:</label>
+          <select id="activeUserSelect" aria-label="Switch active user"></select>
+        </div>
+        <span id="activeRoleBadge" class="role-badge">Role</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="Main Navigation">
+    <div class="container nav-tabs">
+      <button class="tab-btn active" data-tab="browse">🥗 Browse &amp; Claim</button>
+      <button class="tab-btn" data-tab="post" id="navPostBtn">➕ Post Surplus Food</button>
+      <button class="tab-btn" data-tab="reports">📊 Impact &amp; Reports</button>
+      <button class="tab-btn" data-tab="register">👤 Register / Accounts</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <section id="tab-browse" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Surplus Food Listings</h2>
+          <p class="subtitle">Sorted by earliest expiry time. Expired food is automatically filtered out for safety.</p>
+        </div>
+
+        <div class="filter-controls">
+          <label class="toggle-chip">
+            <input type="checkbox" id="filterMyArea" checked />
+            <span>Match My Area (<strong id="currentAreaLabel">All</strong>)</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="showClaimedToggle" />
+            <span>Show Claimed</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="showExpiredToggle" />
+            <span>Show Expired (Unsafe)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="browseRoleNotice" class="info-banner"></div>
+      <div id="foodGrid" class="cards-grid"></div>
+    </section>
+
+    <section id="tab-post" class="tab-panel">
+      <div class="split-layout">
+        <div class="card form-card">
+          <h2>Post Surplus Food</h2>
+          <p class="subtitle">List fresh, safe surplus food for nearby NGOs and shelters to claim before expiry.</p>
+
+          <div id="postRoleWarning" class="warning-banner hidden">
+            You are currently signed in as a <strong>Receiver</strong>. Switch to a <strong>Provider</strong> account (or register one) to post surplus food.
+          </div>
+
+          <form id="postFoodForm">
+            <div class="form-group">
+              <label for="foodName">Food Item / Meal Description *</label>
+              <input type="text" id="foodName" placeholder="e.g., Vegetable Pulao & Dal, Fresh Bakery Bread" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="foodCategory">Food Category *</label>
+                <select id="foodCategory" required>
+                  <option value="Cooked Meals">Cooked Meals</option>
+                  <option value="Bakery & Breads">Bakery &amp; Breads</option>
+                  <option value="Fruits & Vegetables">Fruits &amp; Vegetables</option>
+                  <option value="Dairy & Perishables">Dairy &amp; Perishables</option>
+                  <option value="Packaged / Dry Goods">Packaged / Dry Goods</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="foodQuantity">Quantity (Servings / Meals) *</label>
+                <input type="number" id="foodQuantity" min="1" max="5000" placeholder="e.g., 25" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="foodUnit">Unit Label *</label>
+                <select id="foodUnit" required>
+                  <option value="servings">Servings</option>
+                  <option value="kg">Kilograms (kg)</option>
+                  <option value="boxes">Meal Boxes</option>
+                  <option value="loaves">Loaves / Packs</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="foodArea">Pickup Area / City *</label>
+                <input type="text" id="foodArea" placeholder="e.g., Ballari" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="foodExpiry">Safe Consume-By Date &amp; Time *</label>
+              <input type="datetime-local" id="foodExpiry" required />
+              <small class="help-text">Items past this timestamp are automatically locked by the <code>isSafe()</code> safety check.</small>
+            </div>
+
+            <button type="submit" id="submitFoodBtn" class="btn btn-primary btn-block">
+              Publish Surplus Listing
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Your Posted Donations</h3>
+          <p class="subtitle">Track status of items posted by <strong id="providerNameDisplay">—</strong>.</p>
+          <div id="providerListingsList" class="compact-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-reports" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Community Impact &amp; Waste Prevention Report</h2>
+          <p class="subtitle">Real-time metrics calculated from rescued, active, and expired food records.</p>
+        </div>
+        <button id="refreshSafetyBtn" class="btn btn-outline">
+          🔄 Re-Run Expiry Safety Check
+        </button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-success">
+          <span class="kpi-label">Total Food Saved (Claimed)</span>
+          <strong class="kpi-value" id="kpiSavedQty">0</strong>
+          <span class="kpi-sub">units / servings rescued</span>
+        </div>
+        <div class="kpi-card kpi-info">
+          <span class="kpi-label">Active Safe Listings</span>
+          <strong class="kpi-value" id="kpiActiveCount">0</strong>
+          <span class="kpi-sub" id="kpiActiveQty">0 units available now</span>
+        </div>
+        <div class="kpi-card kpi-primary">
+          <span class="kpi-label">Completed Pickups</span>
+          <strong class="kpi-value" id="kpiClaimedCount">0</strong>
+          <span class="kpi-sub">successful provider-NGO matches</span>
+        </div>
+        <div class="kpi-card kpi-danger">
+          <span class="kpi-label">Expired / Discarded</span>
+          <strong class="kpi-value" id="kpiExpiredCount">0</strong>
+          <span class="kpi-sub" id="kpiExpiredQty">0 units missed window</span>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <div class="card">
+          <h3>Food Saved by Area / City</h3>
+          <p class="subtitle">Claimed servings/units distributed across neighborhoods.</p>
+          <div id="areaChartContainer" class="bar-chart"></div>
+        </div>
+
+        <div class="card">
+          <h3>Food Saved by Category</h3>
+          <p class="subtitle">Breakdown of rescued food types.</p>
+          <div id="categoryChartContainer" class="bar-chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-register" class="tab-panel">
+      <div class="split-layout">
+        <div class="card form-card">
+          <h2>Register New Organization or Volunteer</h2>
+          <p class="subtitle">Join as a Food Provider (to donate surplus) or Receiver (to claim food in your area).</p>
+
+          <form id="registerUserForm">
+            <div class="form-group">
+              <label for="regRole">Select Role *</label>
+              <select id="regRole" required>
+                <option value="Provider">Provider (Donate Surplus Food)</option>
+                <option value="Receiver">Receiver (Claim Food for Community)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="regName">Organization or Contact Name *</label>
+              <input type="text" id="regName" placeholder="e.g., Hope Community Kitchen" required />
+            </div>
+
+            <div class="form-group">
+              <label for="regType">Organization Type *</label>
+              <select id="regType" required>
+                <option value="Restaurant">Restaurant / Cafe</option>
+                <option value="Hostel / Canteen">Hostel / University Canteen</option>
+                <option value="Caterer / Event">Caterer / Banquet</option>
+                <option value="Bakery / Grocery">Bakery / Grocery Store</option>
+                <option value="NGO / Food Bank">NGO / Food Bank</option>
+                <option value="Shelter">Homeless / Community Shelter</option>
+                <option value="Volunteer">Verified Volunteer</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="regArea">Area / City *</label>
+              <input type="text" id="regArea" placeholder="e.g., Ballari" required />
+              <small class="help-text">Used to automatically match providers and receivers in the same locality.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              Create Account &amp; Switch to Profile
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header-flex">
+            <div>
+              <h3>Registered Network Directory</h3>
+              <p class="subtitle">Click any account to switch active user immediately.</p>
+            </div>
+            <button id="resetDemoBtn" class="btn btn-danger-outline btn-sm">
+              Reset Demo Data
+            </button>
+          </div>
+          <div id="usersDirectoryList" class="directory-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      USERS: "greenbridge_users_v1",
+      ITEMS: "greenbridge_items_v1",
+      ACTIVE_USER: "greenbridge_active_user_v1"
+    };
+
+    function getDefaultUsers() {
+      return [
+        {
+          id: "u_prov_1",
+          name: "Sunrise University Hostel",
+          role: "Provider",
+          type: "Hostel / Canteen",
+          area: "Indiranagar"
+        },
+        {
+          id: "u_prov_2",
+          name: "Spice Route Kitchen",
+          role: "Provider",
+          type: "Restaurant",
+          area: "Koramangala"
+        },
+        {
+          id: "u_prov_3",
+          name: "Crust & Crumb Artisans",
+          role: "Provider",
+          type: "Bakery / Grocery",
+          area: "Indiranagar"
+        },
+        {
+          id: "u_recv_1",
+          name: "Asha Deepa Shelter",
+          role: "Receiver",
+          type: "Shelter",
+          area: "Indiranagar"
+        },
+        {
+          id: "u_recv_2",
+          name: "Feeding Hands NGO",
+          role: "Receiver",
+          type: "NGO / Food Bank",
+          area: "Koramangala"
+        }
+      ];
+    }
+
+    function getDefaultFoodItems() {
+      const now = Date.now();
+      const hour = 3600 * 1000;
+
+      return [
+        {
+          id: "item_1",
+          name: "Steamed Rice, Sambar & Mixed Veg Curry",
+          category: "Cooked Meals",
+          quantity: 35,
+          unit: "servings",
+          area: "Indiranagar",
+          providerId: "u_prov_1",
+          providerName: "Sunrise University Hostel",
+          expiryTime: new Date(now + 2.5 * hour).toISOString(),
+          status: "Available",
+          claimedBy: null,
+          claimedAt: null
+        },
+        {
+          id: "item_2",
+          name: "Whole Wheat Loaves & Multigrain Buns",
+          category: "Bakery & Breads",
+          quantity: 20,
+          unit: "loaves",
+          area: "Indiranagar",
+          providerId: "u_prov_3",
+          providerName: "Crust & Crumb Artisans",
+          expiryTime: new Date(now + 8 * hour).toISOString(),
+          status: "Available",
+          claimedBy: null,
+          claimedAt: null
+        },
+        {
+          id: "item_3",
+          name: "Paneer Biryani & Raita Boxes",
+          category: "Cooked Meals",
+          quantity: 28,
+          unit: "boxes",
+          area: "Koramangala",
+          providerId: "u_prov_2",
+          providerName: "Spice Route Kitchen",
+          expiryTime: new Date(now + 4 * hour).toISOString(),
+          status: "Available",
+          claimedBy: null,
+          claimedAt: null
+        },
+        {
+          id: "item_4",
+          name: "Chapati & Dal Tadka Dinner Packs",
+          category: "Cooked Meals",
+          quantity: 40,
+          unit: "servings",
+          area: "Indiranagar",
+          providerId: "u_prov_1",
+          providerName: "Sunrise University Hostel",
+          expiryTime: new Date(now + 5 * hour).toISOString(),
+          status: "Claimed",
+          claimedBy: "Asha Deepa Shelter",
+          claimedAt: new Date(now - 0.5 * hour).toISOString()
+        },
+        {
+          id: "item_5",
+          name: "Morning Idli & Chutney Batch (Expired Sample)",
+          category: "Cooked Meals",
+          quantity: 18,
+          unit: "servings",
+          area: "Indiranagar",
+          providerId: "u_prov_1",
+          providerName: "Sunrise University Hostel",
+          expiryTime: new Date(now - 2 * hour).toISOString(),
+          status: "Available",
+          claimedBy: null,
+          claimedAt: null
+        }
+      ];
+    }
+
+    let state = {
+      users: [],
+      items: [],
+      activeUserId: null
+    };
+
+    function loadState() {
+      const savedUsers = localStorage.getItem(STORAGE_KEYS.USERS);
+      const savedItems = localStorage.getItem(STORAGE_KEYS.ITEMS);
+      const savedActiveId = localStorage.getItem(STORAGE_KEYS.ACTIVE_USER);
+
+      if (savedUsers && savedItems) {
+        state.users = JSON.parse(savedUsers);
+        state.items = JSON.parse(savedItems);
+        state.activeUserId = savedActiveId || state.users[0]?.id;
+      } else {
+        state.users = getDefaultUsers();
+        state.items = getDefaultFoodItems();
+        state.activeUserId = "u_recv_1";
+        saveState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(state.users));
+      localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(state.items));
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_USER, state.activeUserId);
+    }
+
+    function getActiveUser() {
+      return state.users.find((u) => u.id === state.activeUserId) || state.users[0];
+    }
+
+    function isSafe(item) {
+      const expiryMs = new Date(item.expiryTime).getTime();
+      return expiryMs > Date.now();
+    }
+
+    function getEffectiveStatus(item) {
+      if (item.status === "Claimed") return "Claimed";
+      return isSafe(item) ? "Available" : "Expired";
+    }
+
+    function formatTimeRemaining(expiryIso) {
+      const diffMs = new Date(expiryIso).getTime() - Date.now();
+      if (diffMs <= 0) return "Expired";
+
+      const totalMins = Math.floor(diffMs / 60000);
+      const hours = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+
+      if (hours >= 24) {
+        const days = Math.floor(hours / 24);
+        return `${days}d ${hours % 24}h left`;
+      }
+      if (hours > 0) return `${hours}h ${mins}m left`;
+      return `${mins}m left (Urgent)`;
+    }
+
+    function formatDateTime(isoString) {
+      const d = new Date(isoString);
+      return d.toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function renderAll() {
+      renderHeaderSwitcher();
+      renderBrowseList();
+      renderPostTabState();
+      renderReports();
+      renderDirectory();
+    }
+
+    function renderHeaderSwitcher() {
+      const select = document.getElementById("activeUserSelect");
+      const badge = document.getElementById("activeRoleBadge");
+      const activeUser = getActiveUser();
+
+      select.innerHTML = state.users
+        .map(
+          (u) =>
+            `<option value="${u.id}" ${u.id === activeUser.id ? "selected" : ""}>
+              ${u.name} (${u.area}) — ${u.role}
+            </option>`
+        )
+        .join("");
+
+      badge.textContent = activeUser.role;
+      badge.className = `role-badge ${activeUser.role.toLowerCase()}`;
+    }
+
+    function renderBrowseList() {
+      const grid = document.getElementById("foodGrid");
+      const activeUser = getActiveUser();
+      const matchAreaOnly = document.getElementById("filterMyArea").checked;
+      const showClaimed = document.getElementById("showClaimedToggle").checked;
+      const showExpired = document.getElementById("showExpiredToggle").checked;
+
+      document.getElementById("currentAreaLabel").textContent = activeUser.area;
+
+      const banner = document.getElementById("browseRoleNotice");
+      if (activeUser.role === "Receiver") {
+        banner.innerHTML = `Signed in as <strong>${activeUser.name}</strong> (${activeUser.type} in <strong>${activeUser.area}</strong>). Click <strong>Claim Donation</strong> on any safe listing to reserve pickup.`;
+      } else {
+        banner.innerHTML = `Signed in as Provider <strong>${activeUser.name}</strong>. Switch to a <strong>Receiver</strong> account in the top bar to test claiming food, or go to <strong>Post Surplus Food</strong> to add items.`;
+      }
+
+      const filteredItems = state.items
+        .map((item) => ({ ...item, effectiveStatus: getEffectiveStatus(item) }))
+        .filter((item) => {
+          if (item.effectiveStatus === "Expired" && !showExpired) return false;
+          if (item.effectiveStatus === "Claimed" && !showClaimed) return false;
+          if (
+            matchAreaOnly &&
+            item.area.trim().toLowerCase() !== activeUser.area.trim().toLowerCase()
+          ) {
+            return false;
+          }
+          return true;
+        })
+        .sort((a, b) => new Date(a.expiryTime) - new Date(b.expiryTime));
+
+      if (filteredItems.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3>No matching surplus food listings right now</h3>
+            <p>Try unchecking <strong>"Match My Area"</strong> to see donations in other neighborhoods, or post a new surplus item.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filteredItems
+        .map((item) => {
+          const status = item.effectiveStatus;
+          const diffHours = (new Date(item.expiryTime) - Date.now()) / 3600000;
+          const isUrgent = status === "Available" && diffHours <= 3;
+
+          let badgeClass = "status-available";
+          let badgeText = "Available • Safe";
+          if (isUrgent) {
+            badgeClass = "status-urgent";
+            badgeText = "Expiring Soon";
+          } else if (status === "Claimed") {
+            badgeClass = "status-claimed";
+            badgeText = "Claimed";
+          } else if (status === "Expired") {
+            badgeClass = "status-expired";
+            badgeText = "Expired • Unsafe";
+          }
+
+          let actionHtml = "";
+          if (status === "Available") {
+            if (activeUser.role === "Receiver") {
+              actionHtml = `<button class="btn btn-primary btn-block" onclick="claimFoodItem('${item.id}')">🤝 Claim Donation</button>`;
+            } else {
+              actionHtml = `<button class="btn btn-outline btn-block" disabled title="Switch to a Receiver account to claim">Available for Receivers</button>`;
+            }
+          } else if (status === "Claimed") {
+            actionHtml = `<div class="help-text">✅ Claimed by <strong>${escapeHtml(item.claimedBy)}</strong></div>`;
+          } else {
+            actionHtml = `<div class="help-text" style="color: var(--danger);">⛔ Locked by safety filter (past expiry)</div>`;
+          }
+
+          return `
+            <article class="food-card ${status === "Expired" ? "expired-card" : ""} ${status === "Claimed" ? "claimed-card" : ""}">
+              <div>
+                <div class="food-card-top">
+                  <span class="food-category-tag">${escapeHtml(item.category)}</span>
+                  <span class="status-badge ${badgeClass}">${badgeText}</span>
+                </div>
+                <h3 class="food-title">${escapeHtml(item.name)}</h3>
+                <ul class="food-meta">
+                  <li>📦 <strong>Quantity:</strong> ${item.quantity} ${escapeHtml(item.unit)}</li>
+                  <li>📍 <strong>Area:</strong> ${escapeHtml(item.area)}</li>
+                  <li>🏢 <strong>Provider:</strong> ${escapeHtml(item.providerName)}</li>
+                  <li>⏳ <strong>Best Before:</strong> ${formatDateTime(item.expiryTime)} (${formatTimeRemaining(item.expiryTime)})</li>
+                </ul>
+              </div>
+              <div>${actionHtml}</div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderPostTabState() {
+      const activeUser = getActiveUser();
+      const isProvider = activeUser.role === "Provider";
+
+      const warning = document.getElementById("postRoleWarning");
+      const submitBtn = document.getElementById("submitFoodBtn");
+      const areaInput = document.getElementById("foodArea");
+      const providerNameDisplay = document.getElementById("providerNameDisplay");
+      const listContainer = document.getElementById("providerListingsList");
+
+      warning.classList.toggle("hidden", isProvider);
+      submitBtn.disabled = !isProvider;
+      providerNameDisplay.textContent = activeUser.name;
+
+      if (isProvider && !areaInput.value) {
+        areaInput.value = activeUser.area;
+      }
+
+      const myItems = state.items
+        .filter((i) => i.providerId === activeUser.id)
+        .sort((a, b) => new Date(b.expiryTime) - new Date(a.expiryTime));
+
+      if (myItems.length === 0) {
+        listContainer.innerHTML = `<p class="subtitle">No items posted under this account yet.</p>`;
+        return;
+      }
+
+      listContainer.innerHTML = myItems
+        .map((item) => {
+          const status = getEffectiveStatus(item);
+          const badgeClass =
+            status === "Available"
+              ? "status-available"
+              : status === "Claimed"
+              ? "status-claimed"
+              : "status-expired";
+
+          return `
+            <div class="compact-item">
+              <div>
+                <strong>${escapeHtml(item.name)}</strong>
+                <div class="help-text">${item.quantity} ${escapeHtml(item.unit)} • Expires ${formatDateTime(item.expiryTime)}</div>
+                ${item.claimedBy ? `<div class="help-text">Claimed by: <strong>${escapeHtml(item.claimedBy)}</strong></div>` : ""}
+              </div>
+              <span class="status-badge ${badgeClass}">${status}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderReports() {
+      let savedQty = 0;
+      let claimedCount = 0;
+      let activeCount = 0;
+      let activeQty = 0;
+      let expiredCount = 0;
+      let expiredQty = 0;
+
+      const areaTotals = {};
+      const categoryTotals = {};
+
+      state.items.forEach((item) => {
+        const status = getEffectiveStatus(item);
+        const qty = Number(item.quantity) || 0;
+
+        if (status === "Claimed") {
+          savedQty += qty;
+          claimedCount += 1;
+          areaTotals[item.area] = (areaTotals[item.area] || 0) + qty;
+          categoryTotals[item.category] = (categoryTotals[item.category] || 0) + qty;
+        } else if (status === "Available") {
+          activeCount += 1;
+          activeQty += qty;
+        } else {
+          expiredCount += 1;
+          expiredQty += qty;
+        }
+      });
+
+      document.getElementById("kpiSavedQty").textContent = savedQty;
+      document.getElementById("kpiClaimedCount").textContent = claimedCount;
+      document.getElementById("kpiActiveCount").textContent = activeCount;
+      document.getElementById("kpiActiveQty").textContent = `${activeQty} units available now`;
+      document.getElementById("kpiExpiredCount").textContent = expiredCount;
+      document.getElementById("kpiExpiredQty").textContent = `${expiredQty} units missed window`;
+
+      renderBarChart("areaChartContainer", areaTotals, "No claimed donations yet.");
+      renderBarChart("categoryChartContainer", categoryTotals, "No claimed categories yet.");
+    }
+
+    function renderBarChart(containerId, dataMap, emptyMsg) {
+      const container = document.getElementById(containerId);
+      const entries = Object.entries(dataMap).sort((a, b) => b[1] - a[1]);
+
+      if (entries.length === 0) {
+        container.innerHTML = `<p class="subtitle">${emptyMsg}</p>`;
+        return;
+      }
+
+      const maxVal = Math.max(...entries.map((e) => e[1]));
+
+      container.innerHTML = entries
+        .map(([label, val]) => {
+          const pct = Math.round((val / maxVal) * 100);
+          return `
+            <div class="bar-row">
+              <div class="bar-label-row">
+                <span>${escapeHtml(label)}</span>
+                <span>${val} units</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderDirectory() {
+      const container = document.getElementById("usersDirectoryList");
+      const activeId = state.activeUserId;
+
+      container.innerHTML = state.users
+        .map((u) => {
+          const isActive = u.id === activeId;
+          return `
+            <div class="directory-item ${isActive ? "active-account" : ""}">
+              <div>
+                <strong>${escapeHtml(u.name)}</strong>
+                <div class="help-text">${escapeHtml(u.type)} • 📍 ${escapeHtml(u.area)}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span class="role-badge ${u.role.toLowerCase()}">${u.role}</span>
+                ${
+                  isActive
+                    ? `<span class="help-text"><strong>Active</strong></span>`
+                    : `<button class="btn btn-outline btn-sm" onclick="switchUser('${u.id}')">Switch</button>`
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function switchUser(userId) {
+      state.activeUserId = userId;
+      saveState();
+      const user = getActiveUser();
+      document.getElementById("foodArea").value = user.area;
+      renderAll();
+      showToast(`Switched account to ${user.name} (${user.role})`);
+    }
+
+    function claimFoodItem(itemId) {
+      const activeUser = getActiveUser();
+      if (activeUser.role !== "Receiver") {
+        showToast("Only Receiver accounts can claim food.");
+        return;
+      }
+
+      const item = state.items.find((i) => i.id === itemId);
+      if (!item) return;
+
+      if (!isSafe(item)) {
+        renderAll();
+        showToast("Cannot claim: This item just expired and was locked.");
+        return;
+      }
+
+      item.status = "Claimed";
+      item.claimedBy = `${activeUser.name} (${activeUser.type})`;
+      item.claimedAt = new Date().toISOString();
+
+      saveState();
+      renderAll();
+      showToast(`Success! Claimed "${item.name}" for ${activeUser.name}.`);
+    }
+
+    function handlePostFood(e) {
+      e.preventDefault();
+      const activeUser = getActiveUser();
+      if (activeUser.role !== "Provider") return;
+
+      const name = document.getElementById("foodName").value.trim();
+      const category = document.getElementById("foodCategory").value;
+      const quantity = parseInt(document.getElementById("foodQuantity").value, 10);
+      const unit = document.getElementById("foodUnit").value;
+      const area = document.getElementById("foodArea").value.trim();
+      const expiryInput = document.getElementById("foodExpiry").value;
+
+      const expiryDate = new Date(expiryInput);
+      if (isNaN(expiryDate.getTime()) || expiryDate.getTime() <= Date.now()) {
+        showToast("Please select a future expiry date and time.");
+        return;
+      }
+
+      const newItem = {
+        id: "item_" + Date.now(),
+        name,
+        category,
+        quantity,
+        unit,
+        area,
+        providerId: activeUser.id,
+        providerName: activeUser.name,
+        expiryTime: expiryDate.toISOString(),
+        status: "Available",
+        claimedBy: null,
+        claimedAt: null
+      };
+
+      state.items.push(newItem);
+      saveState();
+
+      e.target.reset();
+      document.getElementById("foodArea").value = activeUser.area;
+      setDefaultExpiryInput();
+      renderAll();
+      showToast(`Published "${name}" (${quantity} ${unit})!`);
+    }
+
+    function handleRegisterUser(e) {
+      e.preventDefault();
+      const role = document.getElementById("regRole").value;
+      const name = document.getElementById("regName").value.trim();
+      const type = document.getElementById("regType").value;
+      const area = document.getElementById("regArea").value.trim();
+
+      const newUser = {
+        id: "u_" + Date.now(),
+        name,
+        role,
+        type,
+        area
+      };
+
+      state.users.push(newUser);
+      state.activeUserId = newUser.id;
+      saveState();
+
+      e.target.reset();
+      document.getElementById("foodArea").value = newUser.area;
+      renderAll();
+      showToast(`Welcome, ${name}! Registered as ${role} in ${area}.`);
+      switchTab("browse");
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+      });
+    }
+
+    function setDefaultExpiryInput() {
+      const future = new Date(Date.now() + 4 * 3600 * 1000);
+      const offset = future.getTimezoneOffset() * 60000;
+      const localIso = new Date(future - offset).toISOString().slice(0, 16);
+      document.getElementById("foodExpiry").value = localIso;
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      setDefaultExpiryInput();
+      renderAll();
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("activeUserSelect").addEventListener("change", (e) => {
+        switchUser(e.target.value);
+      });
+
+      document.getElementById("filterMyArea").addEventListener("change", renderBrowseList);
+      document.getElementById("showClaimedToggle").addEventListener("change", renderBrowseList);
+      document.getElementById("showExpiredToggle").addEventListener("change", renderBrowseList);
+
+      document.getElementById("postFoodForm").addEventListener("submit", handlePostFood);
+      document.getElementById("registerUserForm").addEventListener("submit", handleRegisterUser);
+
+      document.getElementById("refreshSafetyBtn").addEventListener("click", () => {
+        renderAll();
+        showToast("Expiry safety check updated against current time.");
+      });
+
+      document.getElementById("resetDemoBtn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEYS.USERS);
+        localStorage.removeItem(STORAGE_KEYS.ITEMS);
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_USER);
+        loadState();
+        setDefaultExpiryInput();
+        renderAll();
+        showToast("Demo data restored to initial state.");
+      });
+
+      setInterval(renderAll, 30000);
+    });
+  </script>
+</body>
+</html>
